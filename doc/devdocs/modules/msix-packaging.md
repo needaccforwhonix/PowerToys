@@ -72,6 +72,12 @@ Command Palette predates this and keeps its own flow (`CmdPal.wxs`, `InstallCmdP
    - If the alias is missing, it logs a warning and activates the AUMID, which can't elevate.
    - Settings, OOBE, Quick Access, PowerToys Run and Command Palette signal the runner's events, so they take this path too. Example: `EnvironmentVariablesModuleInterface\dllmain.cpp`.
 
+7. **Start menu entry (optional).** Remove `AppListEntry="none"` and add `Square44x44Logo.targetsize-*_altform-unplated` and `_altform-lightunplated` icons. In `Program.Main`, after the Group Policy check, return when `ModuleMsixDirectLaunch.TryHandOff` (`src\common\ManagedCommon`) returns true. For a launch that didn't come from the runner, it:
+   - Opens Settings at the module's page when the module is off.
+   - Relaunches through the alias with `runas` when **Open as administrator** is on and the app isn't elevated. One UAC prompt, then the whole app runs elevated.
+   - Opens unelevated if UAC is declined or the alias is off.
+   - Example: `src\modules\Hosts\Hosts\Program.cs`.
+
 The content-signing pipeline steps need no per-module changes.
 
 ## What the shared pieces do

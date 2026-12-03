@@ -77,6 +77,7 @@ The app ships as its own self-contained MSIX, `Microsoft.PowerToys.EnvironmentVa
 - **Output**: the app builds into `<Platform>\<Config>\WinUI3Apps\EnvironmentVariables\` and packs to `ModuleMsix\EnvironmentVariables\EnvironmentVariables.msix`. The module interface DLL stays in `WinUI3Apps`.
 - **Launch**: the runner calls the shared `module_msix::launch` with the execution alias `PowerToys.EnvironmentVariables.exe`, so `runas` and process tracking work as before. If the user turns the alias off, it logs a warning and activates the package by AUMID, which can't elevate.
 - **Elevation**: `runas` on the alias elevates the packaged app, with no restricted capability beyond `runFullTrust`. The elevated app keeps its package identity. Settings' launch button signals the runner, so it takes the same path.
+- **Start menu**: a Start launch opens Settings if the module is off. Otherwise, with **Open as administrator** on, it relaunches elevated through the alias (one UAC prompt). If UAC is declined, System variables are read-only.
 - **No virtualization**: `desktop6` turns off registry and file-system write virtualization, so `HKCU\Environment`, settings, logs and `profiles.json` use the real locations. `HKLM` writes are never virtualized.
 - **Resources**: the app uses the default `resources.pri`. The UILib still loads `PowerToys.EnvironmentVariablesUILib.pri` from the package root.
 
