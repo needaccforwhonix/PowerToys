@@ -37,9 +37,11 @@ Command Palette predates this and keeps its own flow (`CmdPal.wxs`, `InstallCmdP
    </DirectoryRef>
    ```
 
-4. **Launch path.** Remove the module's files from the `WinUI3Apps` harvest, and launch it by AUMID (`shell:AppsFolder\<PackageFamilyName>!App`) instead of by exe path.
+4. **Signing.** In `.pipelines\ESRPSigning_core.json`, add `"ModuleMsix\\Foo\\Foo.msix"` next to the CmdPal MSIX entry. ESRP allows wildcards only in the file name, not in folder segments.
 
-No pipeline or signing changes are needed per module.
+5. **Launch path.** Remove the module's files from the `WinUI3Apps` harvest, and launch it by AUMID (`shell:AppsFolder\<PackageFamilyName>!App`) instead of by exe path.
+
+The content-signing pipeline steps need no per-module changes.
 
 ## What the shared pieces do
 
@@ -49,7 +51,7 @@ No pipeline or signing changes are needed per module.
 | `InstallModuleMsixPackagesCA` | Adds every `INSTALLFOLDER\ModuleMsix\*\*.msix` and force-updates from any version. Per-machine installs also provision the package for all users. |
 | `UninstallModuleMsixPackagesCA` | Deprovisions (per-machine) and removes each package by family name. Skipped during upgrade. |
 | `job-build-project.yml` | Unpacks each module MSIX, signs its content, verifies it, then repacks. Does nothing when there are no modules. |
-| `ESRPSigning_core.json` | Signs `ModuleMsix\*\*.msix` in "Sign Core PowerToys". |
+| `ESRPSigning_core.json` | Signs each module's explicit `ModuleMsix\<Name>\<Name>.msix` entry in "Sign Core PowerToys". |
 
 ## Install lifecycle
 

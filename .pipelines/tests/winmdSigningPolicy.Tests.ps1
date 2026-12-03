@@ -120,6 +120,21 @@ Describe 'WinMD release signing policy' {
         $batches.Count | Should Be 0
     }
 
+    It 'uses wildcards only in the file-name segment of <PolicyFile> MatchedPath entries' -TestCases @(
+        Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot '..') -Filter 'ESRPSigning_*.json' | ForEach-Object { @{ PolicyFile = $_.Name; PolicyPath = $_.FullName } }
+    ) {
+        param($PolicyFile, $PolicyPath)
+
+        # ESRP enumerates folder segments literally, so a wildcard there fails signing.
+        $policy = Get-Content -LiteralPath $PolicyPath -Raw | ConvertFrom-Json
+        $invalidPaths = @($policy.SignBatches | ForEach-Object { $_.MatchedPath } | Where-Object {
+            $segments = @($_ -split '[\\/]')
+            $segments.Count -gt 1 -and (($segments[0..($segments.Count - 2)] -join '\') -match '[*?]')
+        })
+
+        $invalidPaths -join ', ' | Should Be ''
+    }
+
     It 'preserves the existing additional signature for OpenAI.dll' {
         $batches = @(Get-MatchingSigningBatch -SigningPolicy $signingPolicies.Core -PayloadPath 'WinUI3Apps\OpenAI.dll')
 
